@@ -1,18 +1,80 @@
 <aside class="right-panel">
 
+    <!-- Weather -->
+    <div class="widget-card weather-card">
+
+        <div class="widget-header">
+            <h3>🌦️ Weather</h3>
+            <span id="weather-location">Your Location</span>
+        </div>
+
+        <div class="weather-main">
+
+            <div>
+                <div class="weather-temperature">
+                    <span id="weather-temperature">--</span>°C
+                </div>
+
+                <div
+                    class="weather-condition"
+                    id="weather-condition"
+                >
+                    Detecting weather...
+                </div>
+            </div>
+
+            <div
+                class="weather-icon"
+                id="weather-icon"
+            >
+                🌤️
+            </div>
+
+        </div>
+
+        <div class="weather-details">
+
+            <div class="weather-detail">
+                <span>Feels like</span>
+                <strong>
+                    <span id="feels-like">--</span>°C
+                </strong>
+            </div>
+
+            <div class="weather-detail">
+                <span>Wind</span>
+                <strong>
+                    <span id="wind-speed">--</span> km/h
+                </strong>
+            </div>
+
+        </div>
+
+    </div>
+
+
     <!-- Recently Played -->
+
     <div class="widget-card">
 
         <div class="widget-header">
+
             <h3>Recently Played</h3>
-            <a href="#">View All</a>
+
+            <a href="#">
+                View All
+            </a>
+
         </div>
 
         {% for song in recent_tracks %}
 
         <div class="recent-song">
 
-            <img src="{{ song.image }}" alt="{{ song.name }}">
+            <img
+                src="{{ song.image }}"
+                alt="{{ song.name }}"
+            >
 
             <div class="song-details">
 
@@ -25,8 +87,6 @@
                 </div>
 
             </div>
-
-            <i class="fa-solid fa-play play-icon"></i>
 
         </div>
 
@@ -51,10 +111,19 @@
 
         <div class="genre-list">
 
-            <span class="genre-chip">Pop</span>
-            <span class="genre-chip">Lo-Fi</span>
-            <span class="genre-chip">Malayalam</span>
-            <span class="genre-chip">Indie</span>
+            {% for genre in top_genres %}
+
+                <span class="genre-chip">
+                    {{ genre }}
+                </span>
+
+            {% empty %}
+
+                <p class="empty-text">
+                    Not enough listening data yet.
+                </p>
+
+            {% endfor %}
 
         </div>
 
@@ -66,7 +135,7 @@
     <div class="widget-card">
 
         <div class="widget-header">
-            <h3>Your Vibe</h3>
+            <h3>✨ Your Vibe</h3>
         </div>
 
         <div class="vibe-card">
@@ -76,13 +145,11 @@
             </div>
 
             <div>
-
                 <h4>Calm Evening</h4>
 
                 <p>
                     Perfect for chill playlists.
                 </p>
-
             </div>
 
         </div>

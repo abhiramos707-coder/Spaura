@@ -210,7 +210,7 @@
 
     display:flex;
 
-    align-items:center;
+   align-items:center;
 
     gap:18px;
 
@@ -233,7 +233,7 @@
     background:rgba(30,215,96,.12);
 
     font-size:30px;
-
+ 
 }
 
 .vibe-card h4{
@@ -260,4 +260,111 @@
 
     color:#95a0b2;
 
+}
+/* ==========================================
+   WEATHER CARD
+========================================== */
+
+.weather-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.weather-card::before {
+
+    content: "";
+
+    position: absolute;
+
+    width: 180px;
+    height: 180px;
+
+    top: -90px;
+    right: -60px;
+
+    background: rgba(30, 215, 96, .12);
+
+    border-radius: 50%;
+
+    filter: blur(35px);
+
+    pointer-events: none;
+}
+
+.weather-main {
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: space-between;
+
+    margin-top: 10px;
+}
+
+.weather-temperature {
+
+    font-size: 42px;
+
+    font-weight: 800;
+
+    line-height: 1;
+    
+    color: white;
+}
+
+.weather-condition {
+
+    margin-top: 8px;
+
+    color: #9ca6b5;
+
+    font-size: 14px;
+}
+
+.weather-icon {
+
+    font-size: 52px;
+
+    line-height: 1;
+}
+
+.weather-details {
+
+    display: grid;
+
+    grid-template-columns: 1fr 1fr;
+
+    gap: 12px;
+
+    margin-top: 22px;
+}
+
+.weather-detail {
+
+    display: flex;
+
+    flex-direction: column;
+
+    gap: 5px;
+
+    padding: 12px;
+
+    border-radius: 14px;
+
+    background: rgba(255,255,255,.035);
+}
+
+.weather-detail span {
+
+    color: #7f8999;
+
+    font-size: 12px;
+}
+
+.weather-detail strong {
+
+    color: white;
+
+    font-size: 14px;
 }

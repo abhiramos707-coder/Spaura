@@ -4,7 +4,7 @@ import requests
 from urllib.parse import urlencode
 
 from django.conf import settings
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect
 
 
@@ -27,6 +27,7 @@ def spotify_login(request):
         "playlist-modify-public "
         "playlist-modify-private "
         "user-read-recently-played"
+        
     )
 
     params = {
@@ -145,14 +146,52 @@ def dashboard(request):
 
             track = item["track"]
 
+            images = track.get("album", {}).get("images", [])
+
             recent_tracks.append({
-                "name": track["name"],
+                "name": track.get("name"),
                 "artist": ", ".join(
                     artist["name"]
-                    for artist in track["artists"]
+                    for artist in track.get("artists", [])
                 ),
-                "image": track["album"]["images"][0]["url"],
+                "image": images[0]["url"] if images else None,
             })
+
+    # ------------------------
+    # Top Genres
+    # ------------------------
+
+    top_genres = []
+
+    top_artists_response = requests.get(
+        "https://api.spotify.com/v1/me/top/artists?limit=20&time_range=medium_term",
+        headers=headers,
+    )
+
+    if top_artists_response.status_code == 200:
+
+        top_artists_data = top_artists_response.json()
+
+        genre_counts = {}
+
+        for artist in top_artists_data.get("items", []):
+
+            for genre in artist.get("genres", []):
+
+                genre_counts[genre] = (
+                    genre_counts.get(genre, 0) + 1
+                )
+
+        sorted_genres = sorted(
+            genre_counts.items(),
+            key=lambda item: item[1],
+            reverse=True,
+        )
+
+        top_genres = [
+            genre
+            for genre, count in sorted_genres[:5]
+        ]
 
     # ------------------------
     # Context
@@ -173,6 +212,8 @@ def dashboard(request):
         ),
 
         "recent_tracks": recent_tracks,
+
+        "top_genres": top_genres,
     }
 
     return render(
@@ -180,3 +221,54 @@ def dashboard(request):
         "dashboard.html",
         context,
     )
+# ==========================
+# Weather
+# ==========================
+
+def weather(request):
+
+    latitude = request.GET.get("latitude")
+    longitude = request.GET.get("longitude")
+
+    if not latitude or not longitude:
+        return JsonResponse(
+            {
+                "error": "Location coordinates are required."
+            },
+            status=400
+        )
+
+    try:
+
+        response = requests.get(
+            "https://api.open-meteo.com/v1/forecast",
+            params={
+                "latitude": latitude,
+                "longitude": longitude,
+                "current": (
+                    "temperature_2m,"
+                    "apparent_temperature,"
+                    "weather_code,"
+                    "wind_speed_10m,"
+                    "is_day"
+                ),
+                "timezone": "auto",
+            },
+            timeout=10,
+        )
+
+        response.raise_for_status()
+
+        weather_data = response.json()
+
+        return JsonResponse(weather_data)
+
+    except requests.RequestException as error:
+
+        return JsonResponse(
+            {
+                "error": "Unable to fetch weather data.",
+                "details": str(error)
+            },
+            status=502
+        )
